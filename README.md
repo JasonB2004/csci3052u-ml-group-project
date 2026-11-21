@@ -18,11 +18,19 @@ src/          reusable pipeline code
   evaluate.py       macro-F1, accuracy, per-class scores, confusion matrix
   run_baselines.py  regenerates every Milestone 3 result in results/
   compare_models.py tunes kNN and a decision tree and regenerates every Milestone 4 result in results/m4/
-tests/        sanity checks (split, leakage, normalization, gradient check, determinism)
-notebooks/    milestone2_data_approval.ipynb, milestone3_baseline.ipynb, milestone4_models.ipynb
+  final_experiments.py  M5: tunes every model, refits on 10 protected splits, imbalance, error analysis,
+                        ablation, cohorts, subgroups; writes results/m5/ and locked_config.json
+  test_final.py     M5: scores the held-out test set once with the locked configs
+tests/        sanity checks (split, leakage, normalization, gradient checks, determinism, protected splits)
+notebooks/    milestone2_data_approval.ipynb, milestone3_baseline.ipynb, milestone4_models.ipynb,
+              milestone5_final_experiments.ipynb
 results/      M3 baseline table, tuning grid, seed runs, sklearn check, figures, experiment log
   m4/         M4 model comparison, kNN/tree grids, seed runs, imbalance, subgroups, figures
-milestone_4/  M4 progress report (.docx), slides (.pptx), speaker script
+  m5/         M5 results package: main table/figure, tuning grids, seed runs, imbalance, errors,
+              ablation, cohorts, subgroups, test-set results, run and experiment logs
+milestone_4/  M4 progress report (.docx), slides (.pptx), speaker script, TA materials
+milestone_5/  M5 draft Results section, experiment log, changes and to-do list, TA announcement
+  submission/ the three Canvas files (results zip, experiment log PDF, draft Results PDF) + build script
 docs/         proposal, team contract, Milestone 3 technical memo
 ```
 
@@ -91,6 +99,24 @@ cd notebooks && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace
 (the Lab 4 grid) on validation macro-F1, refits both on split seeds 0-9, and tests undersampling and
 class weights for the Enrolled class. The test set is still not scored.
 
+## Reproducing Milestone 5
+
+```bash
+.venv/bin/python -m tests.test_pipeline       # 12 checks, ~3 s
+.venv/bin/python -m src.final_experiments     # ~6 min, rewrites results/m5/ (test set not scored)
+.venv/bin/python -m src.test_final            # scores the test set ONCE; refuses to run a second time
+cd notebooks && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace milestone5_final_experiments.ipynb
+```
+
+`python -m src.final_experiments --quick` is a 1-minute smoke test that writes to `results/m5_quick/` (not tracked).
+
+The selection rules were written into `milestone_5/experiment_log.md` before the first run:
+- **Tuning:** every model is tuned on the official seed-42 validation set.
+- **Simplest within noise:** in each family, the simplest config within one seed-std of the best is kept.
+- **Imbalance fixes:** a fix is kept only if its gain over 10 splits beats the spread of that gain.
+- **Protected splits:** every final config is refit on 10 protected splits. `load_protected_splits` keeps the official test students out of every train/validation set; the M4 seed runs didn't.
+- **Test set:** only `src/test_final.py` scores it, after `results/m5/locked_config.json` is written.
+
 ## Milestones
 
 | # | Milestone | Due |
@@ -104,6 +130,14 @@ class weights for the Enrolled class. The test set is still not scored.
 | 7 | Individual Reflection & Oral Defence | Dec 7, 2026 |
 
 ## Status
+
+Milestone 5 (final experiments and analysis):
+- **Main result.** Class-weighted softmax regression is the chosen model, with validation macro-F1 0.670 ± 0.015 over 10 protected splits.
+- **New random forest.** Bagged trees (Lab 9) are tied with softmax at 0.664.
+- **New benchmark.** A two-threshold rule on first-semester units passed scores 0.610, and both the decision tree (0.585) and kNN (0.584) score below it.
+- **Test set, scored once.** Softmax 0.713 [0.675, 0.746]: same ranking as validation, but optimistic.
+- **Analysis.** Imbalance fixes over 10 splits, error analysis, feature-group ablation, leave-one-cohort-out and subgroups with bootstrap CIs.
+- **Where to find it.** The draft Results section, experiment log and to-do list are in `milestone_5/`.
 
 Milestone 4 (progress presentation): kNN (k = 7) and a decision tree (entropy, depth 12) compared
 with the M3 baseline on the same protocol. Softmax regression is still best (validation macro-F1
