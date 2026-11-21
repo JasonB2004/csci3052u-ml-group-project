@@ -1,0 +1,31 @@
+model,true,predicted,count,share_of_true_class
+Units-passed cutoff rule,Dropout,Enrolled,55,0.25821596244131456
+Units-passed cutoff rule,Dropout,Graduate,50,0.2347417840375587
+Units-passed cutoff rule,Enrolled,Dropout,29,0.24369747899159663
+Units-passed cutoff rule,Enrolled,Graduate,34,0.2857142857142857
+Units-passed cutoff rule,Graduate,Dropout,2,0.006024096385542169
+Units-passed cutoff rule,Graduate,Enrolled,53,0.15963855421686746
+Softmax regression,Dropout,Enrolled,44,0.20657276995305165
+Softmax regression,Dropout,Graduate,30,0.14084507042253522
+Softmax regression,Enrolled,Dropout,26,0.2184873949579832
+Softmax regression,Enrolled,Graduate,23,0.19327731092436976
+Softmax regression,Graduate,Dropout,8,0.024096385542168676
+Softmax regression,Graduate,Enrolled,69,0.20783132530120482
+kNN,Dropout,Enrolled,60,0.28169014084507044
+kNN,Dropout,Graduate,49,0.2300469483568075
+kNN,Enrolled,Dropout,20,0.16806722689075632
+kNN,Enrolled,Graduate,48,0.40336134453781514
+kNN,Graduate,Dropout,12,0.03614457831325301
+kNN,Graduate,Enrolled,55,0.16566265060240964
+Decision tree,Dropout,Enrolled,30,0.14084507042253522
+Decision tree,Dropout,Graduate,40,0.18779342723004694
+Decision tree,Enrolled,Dropout,43,0.36134453781512604
+Decision tree,Enrolled,Graduate,37,0.31092436974789917
+Decision tree,Graduate,Dropout,21,0.06325301204819277
+Decision tree,Graduate,Enrolled,26,0.0783132530120482
+Random forest,Dropout,Enrolled,47,0.22065727699530516
+Random forest,Dropout,Graduate,32,0.15023474178403756
+Random forest,Enrolled,Dropout,27,0.226890756302521
+Random forest,Enrolled,Graduate,26,0.2184873949579832
+Random forest,Graduate,Dropout,12,0.03614457831325301
+Random forest,Graduate,Enrolled,62,0.18674698795180722

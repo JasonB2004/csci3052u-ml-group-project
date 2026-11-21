@@ -1,0 +1,9 @@
+row_id,Course,Age at enrollment,Admission grade,Tuition fees up to date,Scholarship holder,Debtor,Curricular units 1st sem (enrolled),Curricular units 1st sem (approved),Curricular units 1st sem (grade),Target,Predicted,case,model
+3824,9119,18,129.8,1,0,0,5,0,0.0,Enrolled,Dropout,missed Enrolled,Softmax regression
+278,9500,18,142.3,1,1,0,7,7,13.79714285714286,Enrolled,Graduate,missed Enrolled,Softmax regression
+908,9238,20,130.0,1,0,0,6,4,11.25,Enrolled,Graduate,missed Enrolled,Softmax regression
+3415,9500,20,125.7,1,0,0,7,6,13.548333333333334,Enrolled,Graduate,missed Enrolled,Softmax regression
+2123,9238,19,112.4,1,0,0,6,5,11.285714285714286,Dropout,Graduate,missed Dropout (called Graduate),Softmax regression
+555,9003,25,150.0,1,0,0,14,14,12.428571428571429,Dropout,Graduate,missed Dropout (called Graduate),Softmax regression
+2159,9254,18,128.5,1,1,0,6,2,11.0,Dropout,Dropout,caught Dropout,Softmax regression
+2203,171,37,130.0,1,0,0,0,0,0.0,Dropout,Dropout,caught Dropout,Softmax regression

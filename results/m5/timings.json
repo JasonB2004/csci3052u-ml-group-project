@@ -1,0 +1,10 @@
+{
+  "tuning": 162.2,
+  "imbalance": 128.8,
+  "main comparison": 1.8,
+  "error analysis": 0.5,
+  "ablation": 25.0,
+  "leave-one-cohort-out": 5.4,
+  "sensitivity": 18.7,
+  "subgroups": 2.6
+}

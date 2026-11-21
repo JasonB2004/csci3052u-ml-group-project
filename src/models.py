@@ -58,22 +58,36 @@ class SoftmaxRegression:
         `alpha` - learning rate (W4 p.84: typically 0.001 to 0.1, grid search it)
         `lam` - L2 regularization strength lambda (W4 p.76: a hyperparameter we tune on validation)
         `n_iters` - number of gradient descent steps (W5 p.26: stop after a # of iterations)
+        `class_weight` - None (every student counts the same, the M3/M4 model) or "balanced"
+                         (M5): each example's cross-entropy is weighted by N / (K * N_class),
+                         the same rule scikit-learn uses, so the small Enrolled class counts
+                         as much in total as the other two
+        `snapshot_iters` - iteration numbers at which to keep a copy of W in self.snapshots,
+                           so one long run can be scored at several stopping points (M5)
     """
 
-    def __init__(self, alpha=0.1, lam=0.0, n_iters=2000):
+    def __init__(self, alpha=0.1, lam=0.0, n_iters=2000, class_weight=None, snapshot_iters=()):
         self.alpha = alpha
         self.lam = lam
         self.n_iters = n_iters
+        self.class_weight = class_weight
+        self.snapshot_iters = tuple(snapshot_iters)
+        self.sample_w = None   # per-example weights, set in fit(); None = unweighted
 
     def cost(self, X1, T):
         """
         Parameters:
             `X1` - design matrix with the bias column, shape (N, D+1)
             `T` - one-hot targets, shape (N, K)
-        Returns: J(W) = average cross-entropy + (lambda/2) * sum of squared weights (no bias row)
+        Returns: J(W) = average cross-entropy + (lambda/2) * sum of squared weights (no bias row).
+                 With class weights the average is weighted: sum_n w_n CE_n / sum_n w_n
         """
         Y = softmax(X1 @ self.W)
-        ce = -np.sum(T * np.log(Y + 1e-12)) / X1.shape[0]
+        ce_n = -np.sum(T * np.log(Y + 1e-12), axis=1)
+        if self.sample_w is None:
+            ce = ce_n.sum() / X1.shape[0]
+        else:
+            ce = (self.sample_w * ce_n).sum() / self.sample_w.sum()
         return ce + (self.lam / 2) * np.sum(self.W[1:] ** 2)
 
     def gradient(self, X1, T):
@@ -82,10 +96,14 @@ class SoftmaxRegression:
             `X1` - design matrix with the bias column, shape (N, D+1)
             `T` - one-hot targets, shape (N, K)
         Returns: dJ/dW, shape (D+1, K). The data part is (1/N) X^T (Y - T), which is
-                 the (y_k - t_k) x rule from W5 p.96 for every example at once
+                 the (y_k - t_k) x rule from W5 p.96 for every example at once. With class
+                 weights each example's row of (Y - T) is scaled by w_n / sum w
         """
         Y = softmax(X1 @ self.W)
-        grad = X1.T @ (Y - T) / X1.shape[0]
+        if self.sample_w is None:
+            grad = X1.T @ (Y - T) / X1.shape[0]
+        else:
+            grad = X1.T @ (self.sample_w[:, None] * (Y - T)) / self.sample_w.sum()
         grad[1:] += self.lam * self.W[1:]   # regularizer gradient, bias row left alone
         return grad
 
@@ -100,15 +118,32 @@ class SoftmaxRegression:
         t = np.asarray(t)
         self.K = int(t.max()) + 1
         T = one_hot(t, self.K)
+        if self.class_weight == "balanced":
+            counts = np.bincount(t, minlength=self.K)
+            self.sample_w = (len(t) / (self.K * counts))[t]
+        else:
+            self.sample_w = None
 
         # W5 p.79: a standard initialization is w = 0. The CE loss is convex in W, so
         # with a small enough alpha GD converges to the same optimum from any start
         self.W = np.zeros((X1.shape[1], self.K))
         self.cost_history = [self.cost(X1, T)]
-        for _ in range(self.n_iters):
+        self.snapshots = {}
+        for i in range(1, self.n_iters + 1):
             self.W = self.W - self.alpha * self.gradient(X1, T)
             self.cost_history.append(self.cost(X1, T))
+            if i in self.snapshot_iters:
+                self.snapshots[i] = self.W.copy()
         return self
+
+    def predict_with(self, X, W):
+        """
+        Parameters:
+            `X` - design matrix, shape (N, D)
+            `W` - a weight matrix, e.g. one of self.snapshots
+        Returns: predicted labels using W instead of self.W
+        """
+        return np.argmax(add_bias_column(np.asarray(X, dtype=float)) @ W, axis=1)
 
     def predict_proba(self, X):
         """

@@ -260,3 +260,106 @@ def load_splits(seed=RANDOM_STATE, keep_second_sem=False):
         "t_train": t_train, "t_valid": t_valid, "t_test": t_test,
         "norm_cols": norm_cols,
     }
+
+
+# ---------------------------------------------------------------------------
+# Milestone 5 additions
+# ---------------------------------------------------------------------------
+
+def load_protected_splits(seed=RANDOM_STATE, keep_second_sem=False):
+    """
+    Like load_splits(), but the official (seed 42) test rows are always the test set and
+    never land in train or validation. For seed 42 this is exactly the official split.
+    For any other seed only the 3,760 development rows (official train + valid) are
+    re-split into 3,096 train / 664 valid, stratified the same way as M2 section 8.
+
+    This fixes the M4 problem where load_splits(seed) re-split the whole dataset, so the
+    official test students were part of the 10-seed train/valid sets (Week 3 p.51-52:
+    the test set is only used once, at the very end).
+
+    Parameters:
+        `seed` - split seed for the train/valid re-split (42 = official split)
+        `keep_second_sem` - see clean()
+    Returns: the same dict as load_splits()
+    """
+    df = clean(load_raw(), keep_second_sem=keep_second_sem)
+    X, t = build_design_matrix(df)
+    X_train, X_valid, X_test, t_train, t_valid, t_test = split_data(X, t, seed=RANDOM_STATE)
+
+    if seed != RANDOM_STATE:
+        X_dev = pd.concat([X_train, X_valid])
+        t_dev = pd.concat([t_train, t_valid])
+        X_train, X_valid, t_train, t_valid = train_test_split(
+            X_dev, t_dev, test_size=len(X_valid), stratify=t_dev, random_state=seed)
+
+    check_split(X, X_train, X_valid, X_test)
+    norm_cols = continuous_cols + [c for c in second_sem_cols if c in X.columns]
+    X_train_norm, X_valid_norm, X_test_norm = normalize(X_train, X_valid, X_test, norm_cols)
+    return {
+        "X": X, "t": t,
+        "X_train": X_train_norm, "X_valid": X_valid_norm, "X_test": X_test_norm,
+        "t_train": t_train, "t_valid": t_valid, "t_test": t_test,
+        "norm_cols": norm_cols,
+    }
+
+
+# feature groups for the M5 ablations. One-hot columns are matched by their prefix
+# ("Course" matches "Course_33", "Course_171", ...)
+FIRST_SEM_COLS = [c for c in continuous_cols if c.startswith("Curricular units 1st sem")] + ["no_units_1st_sem"]
+FEATURE_GROUPS = {
+    # everything recorded after the first semester starts: what's left is enrollment-time data
+    "first_semester": FIRST_SEM_COLS,
+    # money: the peer review asked when these were recorded (possible leakage)
+    "financial": ["Tuition fees up to date", "Debtor", "Scholarship holder"],
+    # national economy in the year the student enrolled: in practice a cohort marker
+    "macro_cohort": ["Unemployment rate", "Inflation rate", "GDP"],
+    # who the student is rather than how they're doing (M2 section 12, proxy bias)
+    "demographic": ["Gender", "Age at enrollment", "Marital status", "Displaced", "International",
+                    "Educational special needs", "Mother's qualification", "Father's qualification",
+                    "Mother's occupation", "Father's occupation"],
+    # the 147 one-hot columns (for the kNN sparsity check)
+    "one_hot": categorical_cols,
+}
+
+
+def group_columns(columns, group):
+    """
+    Parameters:
+        `columns` - the design-matrix column names
+        `group` - a key of FEATURE_GROUPS
+    Returns: the columns that belong to the group (exact name, or a one-hot "name_code" column)
+    """
+    names = FEATURE_GROUPS[group]
+    return [c for c in columns
+            if c in names or any(c.startswith(n + "_") and n in categorical_cols for n in names)]
+
+
+def drop_feature_group(X, group):
+    """
+    Parameters:
+        `X` - a design matrix (DataFrame)
+        `group` - a key of FEATURE_GROUPS
+    Returns: X without that group's columns
+    """
+    return X.drop(columns=group_columns(X.columns, group))
+
+
+def cohort_ids(X_raw):
+    """
+    The data has no enrollment-year column, but Unemployment rate, Inflation rate and GDP
+    only take 10 joint values (one per year of entry), so each unique triple marks a cohort.
+
+    Parameters:
+        `X_raw` - the un-normalized design matrix (load_splits()["X"])
+    Returns: a Series of cohort numbers 0-9 (ordered by GDP, then the other two), same index as X_raw
+    """
+    macro = X_raw[["GDP", "Unemployment rate", "Inflation rate"]]
+    keys = macro.drop_duplicates().sort_values(list(macro.columns)).apply(tuple, axis=1).tolist()
+    lookup = {k: i for i, k in enumerate(keys)}
+    return macro.apply(tuple, axis=1).map(lookup)
+
+
+# parent qualification codes that mean higher education (UCI #697 data dictionary:
+# 2 Bachelor's, 3 Degree, 4 Master's, 5 Doctorate, 6 Frequency of higher education,
+# 40-44 higher-education 1st/2nd/3rd cycle and specialized/professional higher studies)
+HIGHER_ED_CODES = [2, 3, 4, 5, 6, 40, 41, 42, 43, 44]

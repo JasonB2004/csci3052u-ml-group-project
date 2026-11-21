@@ -33,6 +33,30 @@ discrepancy (memo section 4); and confirm this statement is accurate.
 | | |
 |---|---|
 | Tool | Claude Code (Anthropic) |
-| Purpose | Drafting `src/compare_models.py`, `undersample()` and its test, `notebooks/milestone4_models.ipynb`, the progress report, the slides and the speaker script. Editing the writing style of the report and slides. Writing the mock peer review described below. |
-| Material given to the tool | Our repository and M3 results, the TA's M4 report template, example slides and talk transcript, the course rubric, and our lab notebooks and lecture slides for methods and style |
+| Purpose | Drafting `src/compare_models.py`, `undersample()` and its test, `notebooks/milestone4_models.ipynb`, the progress report, the slides and the speaker script |
+| Material given to the tool | Our repository and M3 results, the TA's M4 report template, example slides and talk transcript, and our lab notebooks and lecture slides for methods and style |
 | Sources | Only the UCI dataset page, Realinho et al. (2022), scikit-learn (Pedregosa et al., 2011) and the course slides are cited |
+
+**How the output is verified**
+- Every number in the report, slides and script comes from `results/m4/`, written by `python -m src.compare_models`. Two runs gave identical results (apart from fit times).
+- The kNN and tree searches use the Lab 3 and Lab 4 patterns, and selection is on validation only. The test set has not been scored.
+- Sections 7 and 9 of the report (feedback and the peer check-in) and the blocker/next-step owners are left for the team to fill in, because they need facts only the team has.
+
+## Milestone 5
+
+| | |
+|---|---|
+| Tool | Claude Code (Anthropic) |
+| Purpose | Drafting `src/final_experiments.py`, `src/test_final.py`, the M5 additions to `src/data.py` (`load_protected_splits`, feature groups, cohorts) and `src/models.py` (class weights, snapshots) with their tests, `notebooks/milestone5_final_experiments.ipynb`, the experiment log, the draft Results section and the M5 README |
+| Material given to the tool | Our repository and M3/M4 results, the course project rubric and the M5 announcement, the M4 report and its mock peer review, and our lab notebooks (Labs 2-4, 6, 9) and lecture slides for methods and style |
+| Sources | Methods come from the course labs and slides (random forests from Lab 9, ROC/threshold analysis from Lab 6). The parent-education codes follow the UCI #697 data dictionary. To answer when the financial and macroeconomic columns are recorded, the tool read Realinho et al. (2022, §1-§3.1, Table 1), the UCI #697 page and its API metadata, and the dataset's feature page. It matched the unemployment values against the OECD series on FRED. Members must open these sources themselves before the final report cites them |
+
+**How the output is verified**
+- The selection rules were written into `milestone_5/experiment_log.md` before the first M5 run. Every number in the draft Results section comes from a file in `results/m5/`, written by `python -m src.final_experiments` and, for the test set, `python -m src.test_final`.
+- `python -m tests.test_pipeline` runs 12 checks, 4 of them new for M5:
+  - protected splits never contain official test rows
+  - the class-weighted gradient matches finite differences
+  - the new options leave the M3 model unchanged
+  - the feature groups remove exactly the intended columns
+- Two full runs of `final_experiments` produced identical result files (apart from timings). The M3 and M4 commands still reproduce their logged numbers.
+- The test set was scored once, after `locked_config.json` was written. `results/m5/test_log.csv` records that run.

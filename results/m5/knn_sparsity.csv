@@ -1,0 +1,4 @@
+setting,config,valid_macro_f1_mean,valid_macro_f1_std,diff_vs_all_mean,wins_vs_all,gap_to_tree_mean
+all 169 features,"{""k"": 55, ""metric"": ""cosine""}",0.5844269335080975,0.02131187933561671,0.0,0,-9.896966067723945e-05
+"no one-hot columns, same k","{""k"": 55, ""metric"": ""cosine""}",0.5815292760738163,0.019052385857754574,-0.0028976574342812534,3,-0.002996627094958404
+"no one-hot columns, k re-tuned","{""k"": 9, ""metric"": ""euclidean""}",0.5633259142240925,0.017625795032200367,-0.021101019284005162,1,-0.021199988944682224

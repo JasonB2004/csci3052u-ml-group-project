@@ -1,0 +1,65 @@
+{
+  "written": "2026-11-20T15:24:18",
+  "note": "Written by python -m src.final_experiments before the test set was scored. src/test_final.py fits exactly these configs on the official training split.",
+  "split": "official seed-42 split: 3,096 train / 664 valid / 664 test",
+  "chosen_system": "softmax",
+  "final_models": {
+    "cutoff": {
+      "name": "Units-passed cutoff rule",
+      "variant": "none",
+      "config": {
+        "a": 0.55,
+        "b": 0.85
+      }
+    },
+    "softmax": {
+      "name": "Softmax regression",
+      "variant": "balanced",
+      "config": {
+        "alpha": 0.3,
+        "lam": 0.01,
+        "n_iters": 500
+      }
+    },
+    "knn": {
+      "name": "kNN",
+      "variant": "undersampled",
+      "config": {
+        "k": 55,
+        "metric": "cosine"
+      }
+    },
+    "tree": {
+      "name": "Decision tree",
+      "variant": "none",
+      "config": {
+        "criterion": "entropy",
+        "max_depth": 7,
+        "min_samples_split": 64
+      }
+    },
+    "forest": {
+      "name": "Random forest",
+      "variant": "balanced",
+      "config": {
+        "n_estimators": 50,
+        "max_features": null,
+        "max_depth": 8,
+        "min_samples_leaf": 5
+      }
+    }
+  },
+  "seed_mean_valid_macro_f1": {
+    "majority": 0.22222222222222224,
+    "stratified": 0.33828439343679045,
+    "cutoff": 0.6096267367395156,
+    "softmax": 0.6697351358352842,
+    "knn": 0.5844269335080975,
+    "tree": 0.5845259031687747,
+    "forest": 0.6641643852693806
+  },
+  "python": "3.13.15",
+  "numpy": "2.1.3",
+  "scikit-learn": "1.6.1",
+  "quick": false
+}
