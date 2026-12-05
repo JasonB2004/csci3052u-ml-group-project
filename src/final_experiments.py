@@ -1004,7 +1004,21 @@ def main():
         "python": platform.python_version(), "numpy": np.__version__, "scikit-learn": sklearn.__version__,
         "quick": args.quick,
     }
-    with open(out / "locked_config.json", "w") as f:
+    # M6: a rerun (bash reproduce.sh) must not move the lock time, because it is the evidence that
+    # the configs were fixed before src/test_final.py scored the test set. If the configs come out
+    # the same, keep the original "written" time and record the rerun separately.
+    locked_path = out / "locked_config.json"
+    if locked_path.exists():
+        with open(locked_path) as f:
+            previous = json.load(f)
+        same = json.loads(json.dumps(locked["final_models"], default=str)) == previous.get("final_models")
+        if same and previous.get("quick") == locked["quick"]:
+            locked["last_reproduced"] = locked["written"]
+            locked["written"] = previous["written"]
+        else:
+            print("WARNING: the final configs differ from the existing locked_config.json. The test set was "
+                  "scored with the old ones, so report this.")
+    with open(locked_path, "w") as f:
         json.dump(locked, f, indent=2, default=str)
 
     pd.DataFrame(RUN_LOG).to_csv(out / "run_log.csv", index=False)

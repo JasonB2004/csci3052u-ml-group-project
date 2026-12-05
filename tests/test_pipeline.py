@@ -187,6 +187,26 @@ def test_feature_groups():
     print(f"ok  feature groups {sizes}, 10 cohorts")
 
 
+def test_m6_followup_never_reads_test():
+    # M6: raw_features() refuses the test part, and the parental-education groups built from the
+    # validation rows match the M5 subgroup sizes (99 / 551 / 14 on the official split)
+    from src.final_experiments import subgroup_attributes
+    from src.m6_followup import ATTR, raw_features
+    s = load_protected_splits(42)
+    refused = False
+    try:
+        raw_features(s, "test")
+    except ValueError:
+        refused = True
+    assert refused, "raw_features() must refuse the test part"
+    X_raw = raw_features(s, "valid")
+    assert not set(X_raw.index) & set(s["X_test"].index)
+    g = subgroup_attributes(X_raw)[ATTR]
+    counts = {str(k): int((g == k).sum()) for k in sorted(set(g))}
+    assert counts == {"higher education": 99, "no higher education": 551, "unknown": 14}, counts
+    print(f"ok  M6 follow-up reads train/valid only; mother's-education groups {counts}")
+
+
 if __name__ == "__main__":
     test_dataset_version()
     test_split_matches_m2()
@@ -200,4 +220,5 @@ if __name__ == "__main__":
     test_weighted_gradient_check()
     test_unweighted_model_unchanged()
     test_feature_groups()
+    test_m6_followup_never_reads_test()
     print("All checks passed.")

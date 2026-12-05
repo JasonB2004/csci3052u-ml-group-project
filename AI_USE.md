@@ -23,10 +23,7 @@ Required by the project rules (sections 9–10). One entry per milestone.
   every λ in the grid (`results/sklearn_check.csv`).
 - The pipeline reproduces the numbers we recorded in M2 by hand: 169 features, a 3,096 / 664 / 664
   split, and majority macro-F1 0.222.
-
-**Before submission, every member must:** read `src/data.py`, `src/models.py` and
-`src/run_baselines.py`; be able to derive the softmax gradient (y − t)x and explain the λ = 0
-discrepancy (memo section 4); and confirm this statement is accurate.
+  
 
 ## Milestone 4
 
@@ -41,6 +38,7 @@ discrepancy (memo section 4); and confirm this statement is accurate.
 - Every number in the report, slides and script comes from `results/m4/`, written by `python -m src.compare_models`. Two runs gave identical results (apart from fit times).
 - The kNN and tree searches use the Lab 3 and Lab 4 patterns, and selection is on validation only. The test set has not been scored.
 - Sections 7 and 9 of the report (feedback and the peer check-in) and the blocker/next-step owners are left for the team to fill in, because they need facts only the team has.
+
 
 ## Milestone 5
 
@@ -60,3 +58,18 @@ discrepancy (memo section 4); and confirm this statement is accurate.
   - the feature groups remove exactly the intended columns
 - Two full runs of `final_experiments` produced identical result files (apart from timings). The M3 and M4 commands still reproduce their logged numbers.
 - The test set was scored once, after `locked_config.json` was written. `results/m5/test_log.csv` records that run.
+
+
+## Milestone 6
+
+| | |
+|---|---|
+| Tool | Claude Code (Anthropic) |
+| Purpose | Drafting `src/m6_followup.py` (parental-education follow-up) and its test, `reproduce.sh`, the lock-time fix in `src/final_experiments.py`, the README restructure, the final report and revision response (`.docx`), the slides (`.pptx`), the speaker script, the M6 experiment log, the to-do document, and `milestone_6/build/make_docs.py`, which builds the first `.docx`/`.pptx` from `results/` |
+| Material given to the tool | Our repository and M3-M5 results and write-ups, the M6 announcement, template and example slides, the TA feedback we received (M1, M2), the team contract and proposal, and our lecture slides (Weeks 2-5, Ensemble Learning) and lab notebooks (Labs 2-4, 6, 9) |
+| Sources | Every method in the follow-up comes from the course: per-group confusion matrices, inspecting misclassified students' features, ROC and the fixed-TPR threshold (Lab 6), and refitting over several splits (Lab 9). The report cites only the dataset [1, 2], scikit-learn [3], the FRED unemployment table [4] and the course slides and labs [5] |
+
+**How the output is verified**
+- Every number in the report, slides and script is read from `results/m5/` or `results/m6/`. `make_docs.py` builds the tables straight from those CSVs.
+- `src/m6_followup.py` stops if its per-group macro-F1 on the official validation set doesn't match `results/m5/subgroups.csv`. A 13th check in `tests/test_pipeline.py` confirms the script can't read the test set.
+- A full `bash reproduce.sh` (Nov 29) reproduced every CSV in `results/m5/` exactly apart from timing columns. That run moved the lock time in `locked_config.json`, so `final_experiments` now keeps the original time when the configs are unchanged. The test set was not scored again.

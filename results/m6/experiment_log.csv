@@ -1,0 +1,6 @@
+timestamp,command,python,sklearn,test_used,seeds,softmax_gap_mean,softmax_gap_std,seconds
+2026-11-29T18:01:21,python -m src.m6_followup,3.13.15,1.6.1,0,10,0.0201,0.0624,6.8
+2026-11-29T18:02:12,python -m src.m6_followup,3.13.15,1.6.1,0,10,0.0201,0.0624,6.5
+2026-11-29T18:08:01,python -m src.m6_followup,3.13.15,1.6.1,0,10,0.0201,0.0624,6.6
+2026-12-02T23:35:56,python -m src.m6_followup,3.13.2,1.6.1,0,10,0.0201,0.0624,8.0
+2026-12-04T01:16:13,python -m src.m6_followup,3.13.2,1.6.1,0,10,0.0201,0.0624,6.1

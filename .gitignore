@@ -15,5 +15,8 @@ data/*
 # OS/editor
 .DS_Store
 
-# Speaker scripts stay local
-speaker_script*
+# M5 smoke-test output (python -m src.final_experiments --quick)
+results/m5_quick/
+
+# M6 smoke-test output (python -m src.m6_followup --quick)
+results/m6_quick/
